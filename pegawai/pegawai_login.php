@@ -58,6 +58,7 @@
 					</div>
 					<input type="submit" name="login" value="Login" class="btn btn-primary btn-block text-light">
 				</form>
+				<p class="nx-forgot">Lupa kata sandi? Minta pegawai admin lain mengatur ulang lewat menu Kelola Akun.</p>
 			</div>
 		</main>
 	</div>

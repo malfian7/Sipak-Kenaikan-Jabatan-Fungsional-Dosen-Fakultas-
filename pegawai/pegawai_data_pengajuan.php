@@ -49,7 +49,7 @@ if ($rs_pengajuan->recordCount() > 0) {
 			<div class="container-fluid">
 				<h1></h1>
 				<div class="card">
-					<div class="card-header bg-primary text-light"><b>DATA PENGAJUAN</b><a class="btn btn-sm btn-light float-right nx-cetak-link" href="pegawai_ekspor_pengajuan.php?nip_pegawai=<?php echo nx_e($nip_pegawai); ?>"><i class="fas fa-file-csv" aria-hidden="true"></i> Ekspor CSV</a></div>
+					<div class="card-header bg-primary text-light"><b>DATA PENGAJUAN</b><a class="btn btn-sm btn-light float-right nx-cetak-link" href="pegawai_ekspor_pengajuan.php?nip_pegawai=<?php echo nx_e($nip_pegawai); ?>&amp;status=TERKIRIM"><i class="fas fa-file-csv" aria-hidden="true"></i> Ekspor tab ini (CSV)</a></div>
 					<div class="card-body">
 						<ul class="nav nav-tabs">
 							<li class="nav-item">
