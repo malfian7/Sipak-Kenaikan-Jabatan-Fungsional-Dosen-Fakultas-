@@ -85,7 +85,7 @@ if ($rs_pengajuan->recordCount() > 0) {
 			<div class="container-fluid">
 				<h1></h1>
 				<div class="card">
-					<div class="card-header bg-primary text-light"><b>DATA PENGAJUAN</b></div>
+					<div class="card-header bg-primary text-light"><b>DATA PENGAJUAN</b><a class="btn btn-sm btn-light float-right nx-cetak-link" target="_blank" rel="noopener" href="penilai_penilaian_cetak.php?nip_penilai=<?php echo nx_e($nip_penilai); ?>&amp;id_pengajuan=<?php echo nx_e($id_pengajuan); ?>"><i class="fas fa-print" aria-hidden="true"></i> Cetak lembar penilaian</a></div>
 					<div class="card-body">
 						<div class="table-responsive">
 							<table class="table table-sm table-borderless" width="100%" cellspacing="0">

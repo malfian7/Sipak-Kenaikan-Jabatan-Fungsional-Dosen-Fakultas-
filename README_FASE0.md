@@ -52,7 +52,7 @@
 - **Lembar usulan cetak**: tombol "Cetak lembar usulan" di panel riwayat (dosen dan pegawai). Halaman memuat data pengusul, usulan, pemeriksaan kelayakan, berkas, publikasi, riwayat, dan kolom tanda tangan. Pakai "Cetak / Simpan PDF" lalu pilih "Simpan sebagai PDF". Dosen hanya bisa membuka lembar miliknya.
 - **Zona waktu**: PHP dan sesi MySQL dipaksa WIB (Asia/Jakarta) agar jam riwayat dan jam cetak konsisten.
 - Trigger dibuat otomatis saat login pertama setelah pembaruan. Akun MySQL aplikasi harus punya hak `TRIGGER` (root XAMPP sudah punya). Bila tidak, aplikasi tetap jalan tanpa riwayat/notifikasi dan mencatat peringatan ke log error PHP.
-- Belum ada: notifikasi email/WhatsApp, filter ekspor per status, lembar cetak untuk penilai.
+- Belum ada: notifikasi email/WhatsApp (menunggu server email).
 
 ## Fase 3: Pengerasan, pemasangan, dan pengaturan institusi
 ### Pengerasan keamanan
@@ -71,3 +71,14 @@
 ### Statistik dan panduan (Fase 3, lanjutan)
 - **Statistik** (menu pegawai): kartu ringkasan, pengajuan per bulan (12 bulan terakhir berdasarkan data, grafik SVG dengan teks alternatif), lama rata-rata tiap tahap (pemeriksaan, penilaian, keputusan, total) dari `riwayat_status`, jumlah per jabatan tujuan, beban tiap penilai, dan lima antrean pemeriksaan terlama. Lama proses hanya mencakup pengajuan yang tercatat sejak fitur riwayat dipasang; pengajuan lama tidak ikut agar rata-rata tidak menyesatkan.
 - **Panduan** per peran (menu pengguna di pojok kanan atas, "Panduan"): langkah kerja, arti status, dan pertanyaan umum. Halaman bisa dicetak atau disimpan sebagai PDF. Isi ada di `include/nx_panduan.php`; ubah teksnya bila alur institusi berbeda.
+
+### Kelola akun, lembar penilaian, dan filter ekspor (Fase 3, tambahan)
+- **Reset kata sandi (dibantu admin)**: menu "Kelola Akun" (pegawai) menampilkan semua akun dosen, penilai, dan pegawai. Tombol "Reset sandi" (POST + CSRF + konfirmasi) membuat kata sandi sementara acak 10 karakter tanpa huruf yang mudah tertukar, hanya tampil sekali di layar, dan tidak disimpan dalam bentuk teks. Akun pegawai yang sedang masuk tidak bisa mereset dirinya sendiri. Reset juga membersihkan kunci percobaan masuk (throttle).
+- **Wajib ganti sandi**: akun yang direset ditandai `wajib_ganti_sandi=1`; di setiap permintaan penjaga akses mengarahkan ke halaman ganti sandi (`{peran}_ganti_sandi.php`) sampai sandi diganti (minimal 8 karakter, harus berbeda dari sandi sementara). Hanya halaman ganti sandi dan keluar yang boleh dibuka sebelum itu.
+- **Log akun**: tabel `log_akun` mencatat reset dan penggantian sandi (siapa, akun mana, kapan); 10 entri terakhir tampil di halaman Kelola Akun.
+- Reset mandiri lewat email belum ada karena butuh server email. Halaman login memberi petunjuk "hubungi admin".
+- **Lembar penilaian (penilai)**: tombol "Cetak lembar penilaian" di halaman berkas dan nilai penilai 1/2. Memuat daftar berkas, poin maksimal (poin rubrik x volume x bagian), dan nilai yang sudah diberikan penilai itu sendiri; berstatus draf sampai penilaian selesai. Penilai yang tidak ditugaskan mendapat 403.
+- **Filter ekspor CSV**: tombol ekspor di tiap tab Data Pengajuan memakai status tab tersebut; halaman Statistik punya formulir ekspor dengan pilihan status (`SELESAI` = diterima + ditolak) dan rentang tanggal. Parameter tidak valid ditolak (400).
+
+### Uji otomatis (folder `tests/`)
+Paket ikut berisi 12 kelompok uji (sekitar 370 pemeriksaan) dengan penjalan satu perintah (`tests/jalankan_tes.bat` di Windows atau `python tests/jalankan_tes.py`). Memakai database terpisah `sipak_tes` dan salinan aplikasi sementara, jadi data produksi aman. Petunjuk lengkap, kebutuhan, dan batasnya ada di `tests/README_TES.md`. Folder `tests/` boleh dihapus dari instalasi produksi.
