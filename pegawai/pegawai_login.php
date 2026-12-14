@@ -1,4 +1,4 @@
-<?php include_once("../koneksi/guard.php"); ?>
+<?php include_once("../koneksi/conn.php"); ?>
 <!DOCTYPE html>
 <html lang="id">
 
@@ -31,7 +31,7 @@
 					<li>Terbitkan SK</li>
 				</ul>
 			</div>
-			<div class="nx-auth-foot">Sistem Informasi Kenaikan Jabatan Dosen · Universitas Muhammadiyah Prof. DR. HAMKA</div>
+			<div class="nx-auth-foot">Sistem Informasi Kenaikan Jabatan Dosen · <?php echo nx_e(nx_pengaturan('institusi')); ?></div>
 		</aside>
 
 		<main class="nx-auth-main">
@@ -58,6 +58,7 @@
 					</div>
 					<input type="submit" name="login" value="Login" class="btn btn-primary btn-block text-light">
 				</form>
+				<?php echo nx_tenant_ganti('../'); ?>
 				<p class="nx-forgot">Lupa kata sandi? Minta pegawai admin lain mengatur ulang lewat menu Kelola Akun.</p>
 			</div>
 		</main>

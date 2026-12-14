@@ -22,6 +22,7 @@
 		nx_throttle_clear('pegawai', $nip_pegawai);
 		session_regenerate_id(true);
 		$_SESSION['role']     = 'pegawai';
+		$_SESSION['nx_fak']   = nx_tenant_kode();
 		$_SESSION['nip']      = $baris[0];
 		$_SESSION['login_at'] = time();
 		$_SESSION['last']     = time();

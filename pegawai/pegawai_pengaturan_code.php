@@ -15,7 +15,7 @@
 	$logo = null;   // null = tidak diubah
 	$dir = dirname(__DIR__) . '/assets/img/logo/';
 	if (nx_input('logo_reset') === '1') {
-		$logo = 'assets/img/logo/FT.png';
+		$logo = nx_tenant_multi() ? 'assets/img/logo/default.png' : 'assets/img/logo/FT.png';
 	} elseif (isset($_FILES['logo']) && is_array($_FILES['logo']) && $_FILES['logo']['error'] !== UPLOAD_ERR_NO_FILE) {
 		$f = $_FILES['logo'];
 		if ($f['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($f['tmp_name'])) { nx_done($balik, 'error', 'Logo gagal diunggah. Coba lagi dengan berkas yang lebih kecil.'); }
