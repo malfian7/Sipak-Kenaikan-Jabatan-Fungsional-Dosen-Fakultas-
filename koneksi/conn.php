@@ -14,14 +14,43 @@
 		if (is_array($nx_baca)) { $nx_cfg = array_merge($nx_cfg, $nx_baca); }
 	}
 
+	/* v2 multi-fakultas: tentukan fakultas (database) untuk permintaan ini. Tanpa koneksi/fakultas.php tidak ada efeknya. */
+	$nx_tenant = '';
+	$nx_tanpa_db = false;
+	if (nx_tenant_multi()) {
+		nx_session_boot();
+		$nx_tenant = nx_tenant_resolve();
+		$GLOBALS['nx_tenant'] = $nx_tenant;
+		if ($nx_tenant === '') {
+			if (!defined('NX_TENANT_FREE') && !defined('NX_INSTALLER')) {
+				$nx_skrip = isset($_SERVER['SCRIPT_FILENAME']) ? str_replace('\\', '/', $_SERVER['SCRIPT_FILENAME']) : '';
+				$nx_prefix = in_array(basename(dirname($nx_skrip)), array('dosen', 'pegawai', 'penilai'), true) ? '../' : '';
+				header('Location: ' . $nx_prefix . 'pilih_fakultas.php');
+				exit;
+			}
+			$nx_tanpa_db = true;      // halaman pilih fakultas: belum ada database yang dipakai
+		} else {
+			$nx_reg = nx_tenant_registry();
+			foreach (array('host', 'user', 'pass') as $nx_k) {
+				if (isset($nx_reg[$nx_tenant][$nx_k]) && $nx_reg[$nx_tenant][$nx_k] !== '') { $nx_cfg[$nx_k] = $nx_reg[$nx_tenant][$nx_k]; }
+			}
+			$nx_cfg['name'] = $nx_reg[$nx_tenant]['name'];
+		}
+	}
+
 	$koneksi=NewADOConnection("mysqli");
 	$nx_tersambung = false;
 	try {
-		$nx_tersambung = @$koneksi->Connect($nx_cfg['host'], $nx_cfg['user'], $nx_cfg['pass'], $nx_cfg['name']);
+		if (!$nx_tanpa_db) {
+			$nx_tersambung = @$koneksi->Connect($nx_cfg['host'], $nx_cfg['user'], $nx_cfg['pass'], $nx_cfg['name']);
+		}
 	} catch (Exception $e) {
 		$nx_tersambung = false;
 	}
-	if ($nx_tersambung) {
+	if ($nx_tanpa_db) {
+		$koneksi = null;
+	}
+	if ($nx_tersambung && $koneksi) {
 		$koneksi->Execute("SET NAMES utf8mb4");
 	}
 

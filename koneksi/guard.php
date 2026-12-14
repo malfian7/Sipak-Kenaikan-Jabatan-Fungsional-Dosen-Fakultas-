@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/tenant.php';
 /*
  * SIPAK — lapisan keamanan terpusat (Fase 0).
  *
@@ -43,6 +44,9 @@ function nx_nonce()
 /* Pengaturan institusi (tabel `pengaturan`). Gagal membaca? pakai nilai bawaan. */
 function nx_pengaturan_bawaan()
 {
+	if (nx_tenant_multi() && nx_tenant_kode() === '') {
+		return array('app' => 'SIPAK', 'institusi' => 'SIPAK Multi-Fakultas', 'unit' => 'SIPAK', 'logo' => 'assets/img/logo/FT.png', 'pimpinan_jabatan' => 'Dekan', 'pimpinan_nama' => '');
+	}
 	return array('app' => 'SIPAK', 'institusi' => 'Fakultas Teknik UHAMKA', 'unit' => 'Fakultas Teknik', 'logo' => 'assets/img/logo/FT.png', 'pimpinan_jabatan' => 'Dekan', 'pimpinan_nama' => '');
 }
 
@@ -371,7 +375,7 @@ function nx_ensure_schema_fase1($db)
 
 function nx_throttle_file($role, $nip)
 {
-	return sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'sipak_lg_' . sha1($role . '|' . strtolower($nip) . '|' . (isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : ''));
+	return sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'sipak_lg_' . sha1(nx_tenant_kode() . '|' . $role . '|' . strtolower($nip) . '|' . (isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : ''));
 }
 
 /* Mengembalikan sisa detik jika diblokir, 0 jika boleh mencoba. */
@@ -497,6 +501,9 @@ function nx_guard_run()
 
 	/* Wajib login sesuai peran. */
 	$ok = !empty($_SESSION['role']) && $_SESSION['role'] === $role && !empty($_SESSION['nip']);
+	if ($ok && nx_tenant_multi() && (empty($_SESSION['nx_fak']) || $_SESSION['nx_fak'] !== nx_tenant_kode())) {
+		$ok = false;   // sesi harus terikat ke fakultas yang sedang dilayani (v2)
+	}
 	if ($ok) {
 		$now = time();
 		if ($now - (isset($_SESSION['last']) ? (int) $_SESSION['last'] : $now) > 7200 || $now - (isset($_SESSION['login_at']) ? (int) $_SESSION['login_at'] : $now) > 28800) {
@@ -511,7 +518,7 @@ function nx_guard_run()
 			$msg = 'Silakan masuk terlebih dahulu.';
 		}
 		if (!empty($_SESSION['role']) && $_SESSION['role'] === $role) {
-			unset($_SESSION['role'], $_SESSION['nip'], $_SESSION['login_at'], $_SESSION['last']);   // sesi peran ini kedaluwarsa
+			unset($_SESSION['role'], $_SESSION['nip'], $_SESSION['nx_fak'], $_SESSION['login_at'], $_SESSION['last']);   // sesi peran ini kedaluwarsa
 		}
 		nx_flash('info', $msg);
 		nx_redirect($cfg['login']);

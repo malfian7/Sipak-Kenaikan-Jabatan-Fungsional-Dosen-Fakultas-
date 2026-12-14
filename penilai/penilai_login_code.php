@@ -22,6 +22,7 @@
 		nx_throttle_clear('penilai', $nip_penilai);
 		session_regenerate_id(true);
 		$_SESSION['role']     = 'penilai';
+		$_SESSION['nx_fak']   = nx_tenant_kode();
 		$_SESSION['nip']      = $baris[0];
 		$_SESSION['login_at'] = time();
 		$_SESSION['last']     = time();
