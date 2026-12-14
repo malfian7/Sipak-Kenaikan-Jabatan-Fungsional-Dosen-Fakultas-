@@ -80,31 +80,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 		foreach (array('app' => 20, 'institusi' => 80, 'unit' => 60) as $k => $mx) {
 			if ($v[$k] === '' || mb_strlen($v[$k], 'UTF-8') > $mx || preg_match('/[\x00-\x1F<>"\\\\]/', $v[$k])) { $galat = 'Nama aplikasi, institusi, dan unit wajib diisi (tanpa < > " \\).'; break 2; }
 		}
-		$m = @new mysqli($v['host'], $v['dbuser'], $dbpass);
-		if (!$m || $m->connect_errno) { $galat = 'Tidak bisa terhubung ke MySQL: ' . ($m ? $m->connect_error : 'gagal') . '. Periksa host, pengguna, dan kata sandi.'; break; }
-		$m->set_charset('utf8mb4');
-		$dn = '`' . $v['dbname'] . '`';
-		if (!$m->query("CREATE DATABASE IF NOT EXISTS $dn DEFAULT CHARACTER SET utf8mb4") || !$m->select_db($v['dbname'])) { $galat = 'Database tidak bisa dibuat atau dipilih: ' . $m->error; break; }
-		$ada = $m->query("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME IN ('pegawai','dosen','pengajuan')");
-		if ($ada && (int) $ada->fetch_row()[0] > 0) { $galat = 'Database "' . $v['dbname'] . '" sudah berisi tabel SIPAK. Pilih nama database lain atau kosongkan dulu.'; break; }
-		$jalan = function ($file) use ($m, $root) {
-			$sql = file_get_contents($root . '/install/' . $file);
-			if ($sql === false || !$m->multi_query($sql)) { return $m->error ?: 'berkas ' . $file . ' tidak terbaca'; }
-			do { if ($r = $m->store_result()) { $r->free(); } } while ($m->more_results() && $m->next_result());
-			return $m->errno ? $m->error : '';
-		};
-		$er = $jalan('schema.sql'); if ($er !== '') { $galat = 'Gagal membuat tabel: ' . $er; break; }
-		if ($demo && is_file($root . '/install/demo.sql')) {
-			$er = $jalan('demo.sql'); if ($er !== '') { $galat = 'Gagal memuat data contoh: ' . $er; break; }
-			$h = password_hash('12345', PASSWORD_DEFAULT);
-			foreach (array('dosen', 'pegawai', 'penilai') as $t) { $m->query("UPDATE `$t` SET `password_$t` = '" . $m->real_escape_string($h) . "'"); }
-		}
-		$st = $m->prepare('INSERT INTO pegawai (nip_pegawai, password_pegawai, nama_pegawai, unit_kerja_pegawai, alamat_pegawai, telepon_pegawai) VALUES (?, ?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE password_pegawai = VALUES(password_pegawai), nama_pegawai = VALUES(nama_pegawai)');
-		$hash = password_hash($pw, PASSWORD_DEFAULT); $strip = '-';
-		$st->bind_param('ssssss', $v['nip'], $hash, $v['nama'], $v['unit'], $strip, $strip);
-		if (!$st->execute()) { $galat = 'Gagal membuat akun admin: ' . $st->error; break; }
-		$ps = $m->prepare('INSERT INTO pengaturan (kunci, nilai) VALUES (?, ?) ON DUPLICATE KEY UPDATE nilai = VALUES(nilai)');
-		foreach (array('app', 'institusi', 'unit') as $k) { $ps->bind_param('ss', $k, $v[$k]); $ps->execute(); }
+		require_once $root . '/install/pasang_lib.php';
+		$galat = nx_pasang_database($root, array('host' => $v['host'], 'dbuser' => $v['dbuser'], 'dbpass' => $dbpass, 'dbname' => $v['dbname'], 'app' => $v['app'], 'unit' => $v['unit'], 'institusi' => $v['institusi'], 'nip' => $v['nip'], 'nama' => $v['nama'], 'pw' => $pw, 'demo' => $demo));
+		if ($galat !== '') { break; }
 		$isi = "<?php\n// Dibuat oleh install.php pada " . date('c') . ". Jaga kerahasiaannya.\nreturn " . var_export(array('host' => $v['host'], 'user' => $v['dbuser'], 'pass' => $dbpass, 'name' => $v['dbname']), true) . ";\n";
 		if (file_put_contents($kfg, $isi, LOCK_EX) === false) { $galat = 'Database sudah siap, tetapi koneksi/config.php tidak bisa ditulis. Periksa izin folder koneksi/ lalu ulangi dengan nama database baru.'; break; }
 		@chmod($kfg, 0640);

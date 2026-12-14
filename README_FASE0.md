@@ -81,4 +81,31 @@
 - **Filter ekspor CSV**: tombol ekspor di tiap tab Data Pengajuan memakai status tab tersebut; halaman Statistik punya formulir ekspor dengan pilihan status (`SELESAI` = diterima + ditolak) dan rentang tanggal. Parameter tidak valid ditolak (400).
 
 ### Uji otomatis (folder `tests/`)
-Paket ikut berisi 12 kelompok uji (sekitar 370 pemeriksaan) dengan penjalan satu perintah (`tests/jalankan_tes.bat` di Windows atau `python tests/jalankan_tes.py`). Memakai database terpisah `sipak_tes` dan salinan aplikasi sementara, jadi data produksi aman. Petunjuk lengkap, kebutuhan, dan batasnya ada di `tests/README_TES.md`. Folder `tests/` boleh dihapus dari instalasi produksi.
+Paket ikut berisi 13 kelompok uji (sekitar 420 pemeriksaan) dengan penjalan satu perintah (`tests/jalankan_tes.bat` di Windows atau `python tests/jalankan_tes.py`). Memakai database terpisah `sipak_tes` dan salinan aplikasi sementara, jadi data produksi aman. Petunjuk lengkap, kebutuhan, dan batasnya ada di `tests/README_TES.md`. Folder `tests/` boleh dihapus dari instalasi produksi.
+
+---
+# SIPAK v2: Edisi Multi-Fakultas
+
+Satu pemasangan SIPAK melayani banyak fakultas. Tiap fakultas punya **database sendiri**, jadi data dosen, pengajuan, penilai, pengaturan, logo, dan akun admin terpisah total; tidak ada kueri lintas fakultas. Tanpa berkas `koneksi/fakultas.php` aplikasi berjalan persis seperti v1 (satu fakultas), jadi kode v2 bisa dipakai untuk kedua mode.
+
+## Cara kerja
+- **Pilih fakultas dulu**: pengunjung memilih fakultas di `pilih_fakultas.php` (disimpan di cookie 90 hari), atau otomatis lewat nama domain (mis. `ft.kampus.ac.id`, `fh.kampus.ac.id`). Bila hanya satu fakultas aktif, pemilihan dilewati.
+- **Sesi terikat ke fakultas**: saat login, sesi mengunci fakultasnya. Mengganti cookie atau berpindah domain tidak membuat akun satu fakultas terbaca di fakultas lain; berpindah fakultas = keluar. Sesi yang dibuat sebelum mode multi diaktifkan otomatis diminta masuk ulang.
+- **Pembatasan percobaan masuk dan skema** dihitung per fakultas.
+- **Panel platform** (`platform/index.php`, akun super admin terpisah dari akun fakultas): tambah fakultas (membuat database, tabel, rubrik, admin pertama), aktif/nonaktifkan, ubah nama dan domain, buat/atur ulang admin fakultas (wajib ganti sandi saat masuk pertama), lihat jumlah dosen dan pengajuan tiap fakultas.
+- Fakultas baru memakai logo netral dan nama yang Anda isi; admin fakultas melengkapi pengaturan institusi, logo, dan penandatangan di menu Pengaturan.
+
+## Mengaktifkan
+1. Pasang SIPAK seperti biasa (`install.php`), atau pakai pemasangan v1 yang sudah ada.
+2. Buat berkas kosong `koneksi/aktifkan.ok` di server (bukti akses server), lalu buka `aktifkan_multi.php`. Database yang dipakai sekarang menjadi fakultas pertama; isi juga akun super admin (sandi minimal 10 karakter). Berkas `aktifkan.ok` dihapus otomatis dan halaman terkunci.
+3. Buka `platform/index.php`, masuk, lalu "Tambah fakultas baru".
+4. Lupa sandi super admin: hapus `koneksi/platform.php`, buat `aktifkan.ok`, buka `aktifkan_multi.php` lagi (daftar fakultas tidak berubah).
+
+## Hal yang perlu diperhatikan
+- Akun MySQL di `koneksi/config.php` harus boleh membuat database (root XAMPP boleh). Tiap fakultas dapat memakai host/user/sandi sendiri dengan menambah kunci `host`, `user`, `pass` pada entri di `fakultas.php`.
+- Domain per fakultas butuh pengaturan server web (alias/virtual host yang menuju folder yang sama). Tanpa domain, pakai pilihan fakultas.
+- Backup dari menu Pengaturan berlaku per fakultas (database yang sedang dilayani). Hapus fakultas sengaja tidak ada di panel: hapus entri di `koneksi/fakultas.php` dan database-nya secara manual setelah backup.
+- `koneksi/fakultas.php` dan `platform.php` berformat `<?php exit; ?>` + JSON; dibaca sebagai teks sehingga perubahan langsung terbaca walau OPcache menyimpan berkas lama. Folder `koneksi/` tetap ditutup `.htaccess`.
+- Halaman masuk, daftar, dan beranda kini mengikuti nama institusi fakultas (sebelumnya teks UHAMKA tertanam). Teks sejarah di `about.php` masih milik UHAMKA; ganti sesuai kebutuhan.
+- Uji: `python tests/jalankan_tes.py` (t13 khusus multi-fakultas, 79 pemeriksaan) dan `--multi` untuk menjalankan t01-t11 dalam mode multi-fakultas.
+- Status: v2 dirancang sebagai edisi terpisah; v1 tetap jalur stabil untuk produksi satu fakultas.

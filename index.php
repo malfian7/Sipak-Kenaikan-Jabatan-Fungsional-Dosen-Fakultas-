@@ -27,6 +27,7 @@
             <div class="nx-wrap">
                 <div>
                     <span class="nx-pill"><i class="fas fa-graduation-cap" aria-hidden="true"></i><?php echo nx_e(nx_pengaturan('institusi')); ?></span>
+                    <?php echo nx_tenant_ganti(''); ?>
                     <h1>Kenaikan jabatan dosen, <em>lebih terarah.</em></h1>
                     <p class="nx-lead">Selamat datang di website Kenaikan Jabatan Dosen <?php echo nx_e(nx_pengaturan('institusi')); ?>. Simulasikan angka kredit, unggah berkas, dan pantau setiap tahap pengajuan Anda di satu tempat.</p>
                     <div class="nx-hero-cta">
